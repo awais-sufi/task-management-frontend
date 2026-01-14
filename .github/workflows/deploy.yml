@@ -5,20 +5,30 @@ on: [workflow_dispatch]
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Git Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v3
 
-      - name: Yarn Cache
-        uses: c-hive/gha-yarn-cache@v1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: "pnpm"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+          run_install: false
 
       - name: Install dependencies
-        run: yarn
+        run: pnpm install
 
       - name: Build React App
-        run: yarn build
+        run: pnpm build
         env:
-          HTTPS: 'true'
+          HTTPS: "true"
           REACT_APP_BASE_URL: ${{ secrets.REACT_APP_BASE_URL }}
           PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
 
